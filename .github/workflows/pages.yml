@@ -1,0 +1,47 @@
+name: GitHub Pages deployment
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: oasenfest-pages
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Verify release commit addresses and artifact
+        run: |
+          python3 - <<'PYTHON'
+          import subprocess
+          emails = subprocess.check_output(['git', 'log', '--format=%ae%n%ce'], text=True).splitlines()
+          safe = lambda email: email.endswith('@users.noreply.github.com') or email in {'web-flow@github.com', 'noreply@github.com'}
+          if not emails or len(emails) % 2 or not all(map(safe, emails)):
+              raise SystemExit('Release check failed: at least one commit address is not a GitHub no-reply address.')
+          print(f'Verified both author and committer addresses for all {len(emails) // 2} commits.')
+          PYTHON
+          printf '%s  %s\n' 0d735da49db992d53d52bb461765e34e1a0c4c261fba91894b50aad704952a7f oasenfest-web.zip | sha256sum -c -
+  deploy:
+    needs: preflight
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - run: unzip -q oasenfest-web.zip -d site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
