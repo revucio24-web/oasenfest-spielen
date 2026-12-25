@@ -28,6 +28,7 @@ jobs:
           print(f'Verified both author and committer addresses for all {len(emails) // 2} commits.')
           PYTHON
           printf '%s  %s\n' 0d735da49db992d53d52bb461765e34e1a0c4c261fba91894b50aad704952a7f oasenfest-web.zip | sha256sum -c -
+          printf '%s  %s\n' 7631e7cd8f5ec08ede263702a56f875cf53357452f585a48888ad56965155b67 oasenfest-reise-web.zip | sha256sum -c -
   deploy:
     needs: preflight
     if: ${{ !github.event.repository.private }}
@@ -38,7 +39,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
-      - run: unzip -q oasenfest-web.zip -d site
+      - run: |
+          unzip -q oasenfest-web.zip -d site
+          unzip -q oasenfest-reise-web.zip -d site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
