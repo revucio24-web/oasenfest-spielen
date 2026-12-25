@@ -29,6 +29,7 @@ jobs:
           PYTHON
           printf '%s  %s\n' 0d735da49db992d53d52bb461765e34e1a0c4c261fba91894b50aad704952a7f oasenfest-web.zip | sha256sum -c -
           printf '%s  %s\n' 7631e7cd8f5ec08ede263702a56f875cf53357452f585a48888ad56965155b67 oasenfest-reise-web.zip | sha256sum -c -
+          printf '%s  %s\n' b4a465f358861995b71a960425b118d6d505d3c41a3703892a43c68487d3cad6 oasenfest-reise-android.zip | sha256sum -c -
   deploy:
     needs: preflight
     if: ${{ !github.event.repository.private }}
@@ -42,6 +43,7 @@ jobs:
       - run: |
           unzip -q oasenfest-web.zip -d site
           unzip -q oasenfest-reise-web.zip -d site
+          unzip -oq oasenfest-reise-android.zip -d site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
